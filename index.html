@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Үй жұмысы · 6Ә · Математика</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --accent:#f08a24; --accent2:#2563eb; --ok:#059669; --line:#e5e7eb;
+    --sol:#ecfdf5; --solb:#10b981;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:22px 16px 18px;text-align:center}
+  header h1{margin:0 0 4px;font-size:1.6rem}
+  header p{margin:2px 0;opacity:.9;font-size:.95rem}
+  .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);
+       display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:10px}
+  .tab{border:2px solid var(--accent2);background:#fff;color:var(--accent2);padding:8px 16px;border-radius:999px;
+       font-weight:600;cursor:pointer;font-size:.95rem}
+  .tab.active{background:var(--accent2);color:#fff}
+  .pw{display:none;gap:6px;align-items:center}
+  .pw.show{display:flex}
+  .pw input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;width:150px}
+  .pw button,.tool{padding:8px 12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+  .pw .err{color:#dc2626;font-size:.85rem}
+  .tool.alt{background:#64748b}
+  .teacher-only{display:none}
+  body.teacher .teacher-only{display:inline-block}
+  .mode-note{text-align:center;color:var(--muted);font-size:.9rem;margin:12px 0 0}
+  main{max-width:900px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin:14px 0;
+        border-left:6px solid var(--accent);overflow:hidden}
+  .card.today{border-left-color:var(--ok);box-shadow:0 0 0 2px var(--ok),0 2px 8px rgba(0,0,0,.08)}
+  .head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;background:#fff7ed;border-bottom:1px solid var(--line)}
+  .card.today .head{background:#ecfdf5}
+  .num{background:var(--accent);color:#fff;border-radius:8px;padding:2px 9px;font-weight:700;font-size:.9rem}
+  .date{font-weight:700;color:var(--accent2)}
+  .topic{font-weight:600;flex:1 1 260px}
+  .badge{background:var(--ok);color:#fff;border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:600}
+  .body{padding:14px 16px}
+  .task-label{font-weight:700;color:var(--accent);margin-bottom:4px}
+  hr.sep{border:none;border-top:1px dashed var(--line);margin:16px 0}
+  .task{font-size:1.05rem}
+  .f{font-family:"Cambria Math","Times New Roman",serif;font-size:1.12em;white-space:nowrap;background:#f1f5f9;padding:0 5px;border-radius:5px}
+  ol.opts{margin:6px 0 0;padding-left:0;list-style:none}
+  ol.opts li{margin:3px 0}
+  .btn-sol{margin-top:12px;border:none;background:var(--solb);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;display:none}
+  body.teacher .btn-sol{display:inline-block}
+  .sol{display:none;margin-top:10px;background:var(--sol);border:1px dashed var(--solb);border-radius:10px;padding:10px 14px}
+  .sol.open{display:block}
+  body.student .sol{display:none !important}
+  .sol .ans{font-weight:700;color:var(--ok);margin-top:6px}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 10px 30px}
+  @media print{
+    .bar,.btn-sol{display:none !important}
+    body.teacher .sol{display:block !important}
+    .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+    header{background:none;color:#000}
+  }
+</style>
+</head>
+<body class="student">
+
+<header>
+  <h1>📘 Үй жұмысы · 6Ә сынып · Математика</h1>
+  <p>Бөлім: «Алгебралық өрнектер» · 01.12.2026 – 21.12.2026</p>
+  <p>Мұғалім: Кунгозин Даулет Багдашұлы</p>
+</header>
+
+<div class="bar">
+  <button class="tab active" id="tabStudent" onclick="setStudent()">👩‍🎓 Оқушы нұсқасы</button>
+  <button class="tab" id="tabTeacher" onclick="askTeacher()">👨‍🏫 Мұғалім нұсқасы</button>
+  <div class="pw" id="pwBox">
+    <input type="password" id="pwInput" placeholder="Құпиясөз" onkeydown="if(event.key==='Enter')checkPw()">
+    <button onclick="checkPw()">Кіру</button>
+    <span class="err" id="pwErr"></span>
+  </div>
+  <button class="tool teacher-only" onclick="toggleAll(true)">Барлық шешімдерді ашу</button>
+  <button class="tool alt teacher-only" onclick="toggleAll(false)">Жабу</button>
+  <button class="tool alt" onclick="window.print()">🖨 Басып шығару</button>
+</div>
+<p class="mode-note" id="modeNote">Оқушы нұсқасы: тапсырмаларды дәптерге орындаңыз.</p>
+
+<main id="list"></main>
+
+<footer>Шапық Шөкин атындағы жалпы орта білім беру гимназия-мектебі · 2026–2027 оқу жылы</footer>
+
+<script>
+const F = s => `<span class="f">${s}</span>`;
+
+const HW = [
+ { n:22, date:"01.12.2026", topic:"Айнымалысы бар өрнек",
+   task:`Өрнектің мәнін табыңыз: ${F("3a − 2b")}, мұндағы ${F("a = 4")}, ${F("b = −5")}.`,
+   sol:`Айнымалылардың орнына мәндерін қоямыз:<br>
+        ${F("3 · 4 − 2 · (−5) = 12 + 10 = 22")}`,
+   ans:"Жауабы: 22" },
+
+ { n:23, date:"02.12.2026", topic:"Жақшаларды ашу",
+   task:`Жақшаларды ашып, өрнекті ықшамдаңыз: ${F("−3(2x − 5) + 4(x + 1)")}.`,
+   sol:`Жақша алдында «−» таңбасы тұрса, жақша ішіндегі таңбалар өзгереді:<br>
+        ${F("−3(2x − 5) = −6x + 15")}, ${F("4(x + 1) = 4x + 4")}<br>
+        ${F("−6x + 15 + 4x + 4 = −2x + 19")}`,
+   ans:"Жауабы: −2x + 19" },
+
+ { n:24, date:"03.12.2026", topic:"Коэффициент",
+   task:`Өрнекті ықшамдап, оның коэффициентін көрсетіңіз: ${F("−2,5a · 4b · (−c)")}.`,
+   sol:`Сандық көбейткіштерді бөлек көбейтеміз:<br>
+        ${F("(−2,5) · 4 · (−1) = 10")}<br>
+        Әріптік көбейткіштер: ${F("abc")}. Сонда ${F("−2,5a · 4b · (−c) = 10abc")}.`,
+   ans:"Жауабы: 10abc, коэффициенті 10" },
+
+ { n:25, date:"04.12.2026", topic:"Ұқсас қосылғыштар",
+   task:`Өрнектегі ұқсас қосылғыштарды топтаңыз: ${F("5x² − 3x + 2x² + 7 − x − 4")}.`,
+   sol:`Әріптік бөлігі бірдей қосылғыштар ұқсас болады:<br>
+        • ${F("5x²")} және ${F("2x²")};<br>
+        • ${F("−3x")} және ${F("−x")};<br>
+        • ${F("7")} және ${F("−4")} (сандар).`,
+   ans:"Жауабы: (5x²; 2x²), (−3x; −x), (7; −4)" },
+
+ { n:26, date:"07.12.2026", topic:"Ұқсас қосылғыштарды біріктіру",
+   task:`Ұқсас қосылғыштарды біріктіріп, өрнектің мәнін табыңыз: ${F("7a − 4b − 3a + 9b − a")}, мұндағы ${F("a = −2")}, ${F("b = 1,2")}.`,
+   sol:`${F("7a − 3a − a = 3a")}, ${F("−4b + 9b = 5b")} ⇒ ${F("3a + 5b")}<br>
+        ${F("3 · (−2) + 5 · 1,2 = −6 + 6 = 0")}`,
+   ans:"Жауабы: 3a + 5b; мәні 0" },
+
+ { n:27, date:"08.12.2026", topic:"Тепе-теңдік",
+   task:`Қай теңдік тепе-теңдік болады?
+         <ol class="opts">
+          <li>а) ${F("3(x + 2) = 3x + 6")}</li>
+          <li>ә) ${F("a − b = −(b − a)")}</li>
+          <li>б) ${F("x + x = x²")}</li>
+          <li>в) ${F("5x − x = 5")}</li>
+         </ol>`,
+   sol:`Тепе-теңдік — айнымалының кез келген мәнінде дұрыс теңдік.<br>
+        а) ${F("3(x + 2) = 3x + 6")} — дұрыс (үлестірімділік заңы).<br>
+        ә) ${F("−(b − a) = −b + a = a − b")} — дұрыс.<br>
+        б) ${F("x + x = 2x")}, ал ${F("x²")} емес: ${F("x = 3")} болса ${F("6 ≠ 9")}.<br>
+        в) ${F("5x − x = 4x")}, ${F("x = 1")} болса ${F("4 ≠ 5")}.`,
+   ans:"Жауабы: а) және ә)" },
+
+ { n:28, date:"09.12.2026", topic:"Өрнектерді тепе-тең түрлендіру",
+   task:`Өрнекті тепе-тең түрлендіріп ықшамдаңыз: ${F("2(3x − 4) − 5(x − 2) + 3x")}.`,
+   sol:`${F("6x − 8 − 5x + 10 + 3x")}<br>
+        ${F("(6x − 5x + 3x) + (−8 + 10) = 4x + 2")}`,
+   ans:"Жауабы: 4x + 2" },
+
+ { n:29, date:"10.12.2026", topic:"Тепе-теңдіктерді дәлелдеу",
+   task:`Тепе-теңдікті дәлелдеңіз: ${F("4(a − 3) − 2(a − 6) = 2a")}.`,
+   sol:`Сол жақ бөлігін түрлендіреміз:<br>
+        ${F("4a − 12 − 2a + 12 = 2a")}<br>
+        Сол жағы оң жағына тең болды ⇒ теңдік ${F("a")}-ның кез келген мәнінде дұрыс.`,
+   ans:"Дәлелденді: 2a = 2a" },
+
+ { n:30, date:"11.12.2026", topic:"Алгебралық өрнектерді түрлендіру",
+   task:`Өрнекті ықшамдап, мәнін табыңыз: ${F("0,5(4x − 6) − 2(x − 3,5)")}, мұндағы ${F("x = 2026")}.`,
+   sol:`${F("0,5(4x − 6) = 2x − 3")}, ${F("−2(x − 3,5) = −2x + 7")}<br>
+        ${F("2x − 3 − 2x + 7 = 4")}<br>
+        Өрнектің мәні ${F("x")}-қа тәуелді емес.`,
+   ans:"Жауабы: 4" },
+
+ { n:31, date:"14.12.2026", topic:"Алгебралық өрнектерді түрлендіру",
+   task:`Өрнекті ықшамдаңыз: ${F("⅓(6a − 9b) − ½(4a − 8b)")}.`,
+   sol:`${F("⅓ · 6a − ⅓ · 9b = 2a − 3b")}<br>
+        ${F("−½ · 4a + ½ · 8b = −2a + 4b")}<br>
+        ${F("2a − 3b − 2a + 4b = b")}`,
+   ans:"Жауабы: b" },
+
+ { n:32, date:"15.12.2026", topic:"Алгебралық өрнектерді түрлендіру",
+   task:`Жақшаларды ішкісінен бастап ашып, ықшамдаңыз: ${F("5x − (3x − (2x − 4))")}.`,
+   sol:`Алдымен ішкі жақша: ${F("3x − (2x − 4) = 3x − 2x + 4 = x + 4")}<br>
+        Сонда: ${F("5x − (x + 4) = 5x − x − 4 = 4x − 4")}`,
+   ans:"Жауабы: 4x − 4" },
+
+ { n:33, date:"17.12.2026", topic:"Алгебралық өрнектерді түрлендіру",
+   task:`Өрнекті ықшамдаңыз: ${F("−(2m − 3n) + 3(m − n) − (m + 2n)")}.`,
+   sol:`${F("−2m + 3n + 3m − 3n − m − 2n")}<br>
+        ${F("m")} бойынша: ${F("−2m + 3m − m = 0")}<br>
+        ${F("n")} бойынша: ${F("3n − 3n − 2n = −2n")}`,
+   ans:"Жауабы: −2n" },
+
+ { n:34, date:"18.12.2026", topic:"Есептер шығаруда айнымалысы бар өрнектер мен формулалар құрастыру",
+   task:`Дәптердің бағасы ${F("a")} теңге, қаламның бағасы ${F("b")} теңге. Оқушы 5 дәптер және 3 қалам сатып алды.
+         Сатып алудың құнын өрнекпен жазыңыз және ${F("a = 150")}, ${F("b = 120")} болғанда мәнін табыңыз.`,
+   sol:`5 дәптердің құны: ${F("5a")}; 3 қаламның құны: ${F("3b")}.<br>
+        Барлық құны: ${F("S = 5a + 3b")}<br>
+        ${F("S = 5 · 150 + 3 · 120 = 750 + 360 = 1110")} (теңге)`,
+   ans:"Жауабы: S = 5a + 3b; 1110 теңге" },
+
+ { n:35, date:"21.12.2026", topic:"Мәтінді есептерді шығаруда формулаларды қолдану",
+   task:`Пойыз 3 сағатта 210 км жол жүрді. Осы жылдамдықпен ол 4,5 сағатта қанша км жүреді?
+         (${F("s = v · t")} формуласын қолданыңыз.)`,
+   sol:`Жылдамдық: ${F("v = s : t = 210 : 3 = 70")} км/сағ<br>
+        Жол: ${F("s = v · t = 70 · 4,5 = 315")} км`,
+   ans:"Жауабы: 315 км" }
+];
+
+/* 2-тапсырмалар (сол тақырыптар бойынша, HW ретімен) */
+const EXTRA = [
+ { task:`Өрнек құрастырыңыз: «${F("x")} санының 3 есесінен 7-ні азайтыңыз». Өрнектің ${F("x = −2")} болғандағы мәнін табыңыз.`,
+   sol:`«3 есесі» — ${F("3x")}, «7-ні азайту» — ${F("− 7")} ⇒ ${F("3x − 7")}<br>
+        ${F("3 · (−2) − 7 = −6 − 7 = −13")}`,
+   ans:"Жауабы: 3x − 7; мәні −13" },
+
+ { task:`Жақшаларды ашып, ықшамдаңыз: ${F("5 − (2y − 8) + (3y − 1)")}.`,
+   sol:`«−» алдындағы жақша: ${F("−(2y − 8) = −2y + 8")}; «+» алдындағы жақша: ${F("+(3y − 1) = 3y − 1")}<br>
+        ${F("5 − 2y + 8 + 3y − 1 = y + 12")}`,
+   ans:"Жауабы: y + 12" },
+
+ { task:`Әр бірмүшенің коэффициентін атаңыз:
+         <ol class="opts">
+          <li>а) ${F("−x")}</li>
+          <li>ә) ${F("ab")}</li>
+          <li>б) ${F("⅔y · 6")}</li>
+          <li>в) ${F("−3,2m · (−5n)")}</li>
+         </ol>`,
+   sol:`а) ${F("−x = −1 · x")} ⇒ коэффициенті ${F("−1")}<br>
+        ә) ${F("ab = 1 · ab")} ⇒ коэффициенті ${F("1")}<br>
+        б) ${F("⅔ · 6 = 4")} ⇒ ${F("4y")}, коэффициенті ${F("4")}<br>
+        в) ${F("(−3,2) · (−5) = 16")} ⇒ ${F("16mn")}, коэффициенті ${F("16")}`,
+   ans:"Жауабы: −1; 1; 4; 16" },
+
+ { task:`Қай жұпта ұқсас қосылғыштар берілген?
+         <ol class="opts">
+          <li>а) ${F("4ab")} және ${F("−ab")}</li>
+          <li>ә) ${F("3x²")} және ${F("3x")}</li>
+          <li>б) ${F("2y")} және ${F("−7y")}</li>
+          <li>в) ${F("5m")} және ${F("5n")}</li>
+         </ol>`,
+   sol:`Ұқсас қосылғыштардың әріптік бөлігі (дәрежесімен қоса) бірдей болуы керек.<br>
+        а) ${F("ab")} = ${F("ab")} — ұқсас; ә) ${F("x² ≠ x")} — ұқсас емес;<br>
+        б) ${F("y")} = ${F("y")} — ұқсас; в) ${F("m ≠ n")} — ұқсас емес.`,
+   ans:"Жауабы: а) және б)" },
+
+ { task:`Ұқсас қосылғыштарды біріктіріңіз: ${F("0,6x + 1,4 − 2,1x + 0,6 + x")}.`,
+   sol:`${F("x")} бар қосылғыштар: ${F("0,6x − 2,1x + x = −0,5x")}<br>
+        Сандар: ${F("1,4 + 0,6 = 2")}<br>
+        ${F("−0,5x + 2")}`,
+   ans:"Жауабы: −0,5x + 2" },
+
+ { task:`${F("2(a − 1) = 2a − 1")} теңдігі тепе-теңдік бола ма? Жауабыңызды дәлелдеңіз.`,
+   sol:`Мысалы, ${F("a = 0")} болсын: сол жағы ${F("2(0 − 1) = −2")}, оң жағы ${F("2 · 0 − 1 = −1")}.<br>
+        ${F("−2 ≠ −1")} ⇒ тепе-теңдік емес.<br>
+        Дұрысы: ${F("2(a − 1) = 2a − 2")}.`,
+   ans:"Жауабы: жоқ, тепе-теңдік емес" },
+
+ { task:`Өрнекті тепе-тең түрлендіріп ықшамдаңыз: ${F("−4(0,5y − 2) + 3(y − 1)")}.`,
+   sol:`${F("−4 · 0,5y + (−4) · (−2) = −2y + 8")}; ${F("3(y − 1) = 3y − 3")}<br>
+        ${F("−2y + 8 + 3y − 3 = y + 5")}`,
+   ans:"Жауабы: y + 5" },
+
+ { task:`Тепе-теңдікті дәлелдеңіз: ${F("3(x − 2) + 2(3 − x) = x")}.`,
+   sol:`Сол жағын түрлендіреміз:<br>
+        ${F("3x − 6 + 6 − 2x = x")}<br>
+        Сол жағы оң жағына тең ⇒ тепе-теңдік дәлелденді.`,
+   ans:"Дәлелденді: x = x" },
+
+ { task:`Өрнекті ықшамдаңыз: ${F("1,2(5a − 2) − 3(2a − 0,8)")}. Өрнектің мәні ${F("a")}-ға тәуелді ме?`,
+   sol:`${F("1,2(5a − 2) = 6a − 2,4")}; ${F("−3(2a − 0,8) = −6a + 2,4")}<br>
+        ${F("6a − 2,4 − 6a + 2,4 = 0")}<br>
+        Мәні әрқашан 0 ⇒ ${F("a")}-ға тәуелді емес.`,
+   ans:"Жауабы: 0; тәуелді емес" },
+
+ { task:`Өрнекті ықшамдаңыз: ${F("¼(8x + 12) + ⅔(3x − 9)")}.`,
+   sol:`${F("¼ · 8x + ¼ · 12 = 2x + 3")}<br>
+        ${F("⅔ · 3x − ⅔ · 9 = 2x − 6")}<br>
+        ${F("2x + 3 + 2x − 6 = 4x − 3")}`,
+   ans:"Жауабы: 4x − 3" },
+
+ { task:`Жақшаларды ішкісінен бастап ашып, ықшамдаңыз: ${F("2a − (3b − (a − 4b))")}.`,
+   sol:`Ішкі жақша: ${F("3b − (a − 4b) = 3b − a + 4b = 7b − a")}<br>
+        Сонда: ${F("2a − (7b − a) = 2a − 7b + a = 3a − 7b")}`,
+   ans:"Жауабы: 3a − 7b" },
+
+ { task:`Өрнекті ықшамдап, мәнін табыңыз: ${F("4(2c − d) − 3(c − 2d)")}, мұндағы ${F("c = −1")}, ${F("d = 0,5")}.`,
+   sol:`${F("8c − 4d − 3c + 6d = 5c + 2d")}<br>
+        ${F("5 · (−1) + 2 · 0,5 = −5 + 1 = −4")}`,
+   ans:"Жауабы: 5c + 2d; мәні −4" },
+
+ { task:`Тіктөртбұрыштың ұзындығы ${F("a")} см, ал ені ұзындығынан 3 см қысқа.
+         Периметрінің формуласын құрастырыңыз және ${F("a = 10")} болғанда периметрін табыңыз.`,
+   sol:`Ені: ${F("a − 3")} см.<br>
+        ${F("P = 2(a + (a − 3)) = 2(2a − 3) = 4a − 6")}<br>
+        ${F("P = 4 · 10 − 6 = 34")} см`,
+   ans:"Жауабы: P = 4a − 6; 34 см" },
+
+ { task:`Тіктөртбұрыштың ауданы 72 см², ені 6 см. Ұзындығын және периметрін табыңыз.
+         (${F("S = a · b")}, ${F("P = 2(a + b)")} формулаларын қолданыңыз.)`,
+   sol:`Ұзындығы: ${F("a = S : b = 72 : 6 = 12")} см<br>
+        Периметрі: ${F("P = 2(12 + 6) = 2 · 18 = 36")} см`,
+   ans:"Жауабы: 12 см; 36 см" }
+];
+
+function block(h,i,k,label){
+  const id=i+"_"+k;
+  return `
+        <div class="task-label">${label}</div>
+        <div class="task">${h.task}</div>
+        <button class="btn-sol" onclick="toggleSol('${id}')" id="b${id}">Шешімін көрсету</button>
+        <div class="sol" id="s${id}">
+          <div>${h.sol}</div>
+          <div class="ans">${h.ans}</div>
+        </div>`;
+}
+
+function todayStr(){
+  const d=new Date(),p=x=>String(x).padStart(2,"0");
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`;
+}
+
+function render(){
+  const t=todayStr();
+  document.getElementById("list").innerHTML = HW.map((h,i)=>`
+    <section class="card ${h.date===t?'today':''}" id="c${i}">
+      <div class="head">
+        <span class="num">№${h.n}</span>
+        <span class="date">📅 ${h.date}</span>
+        <span class="topic">${h.topic}</span>
+        ${h.date===t?'<span class="badge">Бүгін</span>':''}
+      </div>
+      <div class="body">
+        ${block(h,i,1,"1-тапсырма")}
+        <hr class="sep">
+        ${block(EXTRA[i],i,2,"2-тапсырма")}
+      </div>
+    </section>`).join("");
+  const today=document.querySelector(".card.today");
+  if(today) setTimeout(()=>today.scrollIntoView({behavior:"smooth",block:"center"}),300);
+}
+
+function toggleSol(i){
+  const s=document.getElementById("s"+i), b=document.getElementById("b"+i);
+  const open=s.classList.toggle("open");
+  b.textContent = open ? "Шешімін жасыру" : "Шешімін көрсету";
+}
+function toggleAll(open){
+  HW.forEach((_,i)=>[1,2].forEach(k=>{
+    const id=i+"_"+k;
+    document.getElementById("s"+id).classList.toggle("open",open);
+    document.getElementById("b"+id).textContent = open ? "Шешімін жасыру" : "Шешімін көрсету";
+  }));
+}
+
+const PASSWORD="algebra8";
+function askTeacher(){
+  if(document.body.classList.contains("teacher")) return;
+  document.getElementById("pwBox").classList.add("show");
+  document.getElementById("pwInput").focus();
+}
+function checkPw(){
+  const v=document.getElementById("pwInput").value.trim();
+  if(v===PASSWORD){
+    document.body.className="teacher";
+    document.getElementById("pwBox").classList.remove("show");
+    document.getElementById("pwInput").value="";
+    document.getElementById("pwErr").textContent="";
+    document.getElementById("tabTeacher").classList.add("active");
+    document.getElementById("tabStudent").classList.remove("active");
+    document.getElementById("modeNote").textContent="Мұғалім нұсқасы: әр тапсырманың шешімін «Шешімін көрсету» батырмасымен ашуға болады.";
+  } else {
+    document.getElementById("pwErr").textContent="Құпиясөз қате";
+  }
+}
+function setStudent(){
+  document.body.className="student";
+  toggleAll(false);
+  document.getElementById("pwBox").classList.remove("show");
+  document.getElementById("tabStudent").classList.add("active");
+  document.getElementById("tabTeacher").classList.remove("active");
+  document.getElementById("modeNote").textContent="Оқушы нұсқасы: тапсырмаларды дәптерге орындаңыз.";
+}
+
+render();
+</script>
+</body>
+</html>
